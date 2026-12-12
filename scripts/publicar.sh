@@ -9,7 +9,7 @@ cd "$(dirname "$0")/.."
 
 rsync -az --delete \
   --exclude .git --exclude .venv --exclude .env --exclude instance \
-  --exclude __pycache__ --exclude .pytest_cache \
+  --exclude __pycache__ --exclude .pytest_cache --exclude infra \
   ./ "$HOST:$DIR/"
 
 ssh "$HOST" bash -s <<EOF

@@ -1,0 +1,12 @@
+# Copie para terraform.tfvars e preencha (nunca faça commit de terraform.tfvars).
+
+domain            = "clientes.anagabriela.com.br"
+ses_domain        = "anagabriela.com.br"
+bucket_name       = "anagabriela-consultoria-extratos"
+ssh_allowed_cidrs = ["SEU.IP.PUBLICO.AQUI/32"]
+
+# Opcional (já vêm com bons padrões):
+# aws_region          = "sa-east-1"
+# availability_zone   = "sa-east-1a"
+# instance_bundle_id  = "micro_3_0"  # 1 GB RAM (US$ 7/mês)
+# ssh_public_key_path = "~/.ssh/id_ed25519.pub"

@@ -91,23 +91,33 @@ Navegador ──► Servidor Lightsail 1 GB (Ubuntu 24.04 + Docker)
               Amazon SES (São Paulo): e-mails de código, convite e lembrete
 ```
 
-Arquivos: [Dockerfile](Dockerfile), [deploy/lightsail/](deploy/lightsail) e
+Arquivos: [Dockerfile](Dockerfile), [infra/](infra), [deploy/lightsail/](deploy/lightsail) e
 [scripts/publicar.sh](scripts/publicar.sh).
 
-### 1. Na AWS (uma vez)
+### 1. Na AWS com IaC (Terraform / OpenTofu)
 
-1. **Servidor:** Lightsail → Create instance → região São Paulo, Linux, Ubuntu 24.04,
-   plano de 1 GB (US$ 7). Ligue os snapshots automáticos diários.
-2. **IP fixo:** Networking → Create static IP e associe ao servidor.
-3. **Firewall** do servidor (aba Networking): libere 80 e 443 para todos e restrinja o
-   22 (SSH) ao seu IP. Faça o mesmo na parte de IPv6.
-4. **Bucket:** Storage → Create bucket → São Paulo, plano de 5 GB (US$ 1), acesso
-   privado. Em Permissions, crie uma chave de acesso (vira `S3_ACCESS_KEY_ID` e
-   `S3_SECRET_ACCESS_KEY`).
-5. **E-mail (SES) na região São Paulo:** verifique o domínio (o SES gera os registros
-   DKIM), crie as credenciais SMTP e peça a saída do sandbox (production access); sem
-   isso, só dá para enviar para endereços verificados. No DNS, adicione também SPF e
-   DMARC (`v=DMARC1; p=quarantine`).
+Toda a infraestrutura em São Paulo (`sa-east-1`) — servidor Lightsail (1 GB + snapshot diário), IP fixo, firewall (80/443 abertos, 22 restrito ao seu IP), bucket privado + chave de acesso, identidade/DKIM do Amazon SES e credenciais SMTP — está descrita em [infra/](infra).
+
+```bash
+cd infra
+cp terraform.tfvars.example terraform.tfvars
+# Edite terraform.tfvars com domínio, nome do bucket e seu IP (/32) para SSH
+terraform init     # ou: tofu init
+terraform plan     # ou: tofu plan
+terraform apply    # ou: tofu apply
+```
+
+Depois do `apply`, recupere o IP fixo, os registros DNS (`A`, `_amazonses`, DKIM, SPF e DMARC) e as credenciais para o `.env` de produção:
+
+```bash
+terraform output dns_records_to_create
+terraform output -raw s3_access_key_id
+terraform output -raw s3_secret_access_key
+terraform output -raw smtp_user
+terraform output -raw smtp_password
+```
+
+> No console do Amazon SES (`sa-east-1`), ainda é necessário pedir a saída do sandbox (*production access*) uma única vez para enviar e-mails para endereços não verificados.
 
 ### 2. DNS
 
