@@ -59,7 +59,7 @@ Para desenvolver sem Postgres, use `DATABASE_URL=sqlite:///instance/dev.db` no `
 Em produção, use Postgres.
 
 ```bash
-.venv/bin/flask --app wsgi init-db
+.venv/bin/flask --app wsgi db upgrade
 .venv/bin/python scripts/dados_exemplo.py     # opcional: cliente fictícia com 6 meses de dados
 .venv/bin/flask --app wsgi run
 ```
@@ -73,8 +73,7 @@ Para testar os lembretes localmente: `.venv/bin/flask --app wsgi enviar-lembrete
 
 Testes: `.venv/bin/python -m pytest`
 
-> O banco ganhou colunas novas com os lembretes. Como `init-db` não altera tabelas
-> existentes, apague e recrie o banco de desenvolvimento se ele for anterior a isso.
+> Migrações de banco usam Alembic (`Flask-Migrate`). Ao alterar modelos em `app/models.py`, gere uma nova migração com `.venv/bin/flask --app wsgi db migrate -m "descrição"` e aplique com `.venv/bin/flask --app wsgi db upgrade`.
 
 ## Produção: AWS Lightsail em São Paulo
 
@@ -149,7 +148,7 @@ ssh ubuntu@IP 'cd /opt/anagabriela/deploy/lightsail && docker compose exec app f
 scripts/publicar.sh ubuntu@IP
 ```
 
-O script copia o código, reconstrói a imagem, reinicia o app e cria tabelas novas.
+O script copia o código, reconstrói a imagem, reinicia o app e aplica as migrações pendentes (`db upgrade`).
 Ele não toca no `.env` nem no banco.
 
 ### Cópias do banco
@@ -189,8 +188,6 @@ Faça um teste de restauração antes de ter clientes de verdade.
 - **Login com Apple não foi feito.** Exige conta de desenvolvedor paga, um segredo
   JWT renovado a cada 6 meses e callback via POST entre sites, que pede um ajuste
   específico de cookie. Faz sentido quando houver muitos clientes de iPhone.
-- **Migrações**: hoje `init-db` só cria tabelas novas. Antes de alterar modelos em
-  produção, adote Alembic (Flask-Migrate).
 - **Processamento síncrono**: o extrato é lido durante o envio. Funciona para
   arquivos de banco, que são pequenos. Se ficar lento, mova para uma fila (RQ ou
   Celery).

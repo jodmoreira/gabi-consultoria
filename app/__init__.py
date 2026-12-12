@@ -5,6 +5,7 @@ from decimal import Decimal
 
 import click
 from flask import Flask, g, render_template, request
+from flask_migrate import Migrate
 from flask_wtf.csrf import CSRFProtect
 from werkzeug.middleware.proxy_fix import ProxyFix
 
@@ -12,6 +13,7 @@ from .config import Config
 from .models import User, db
 
 csrf = CSRFProtect()
+migrate = Migrate()
 
 MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]
 MESES_LONGOS = [
@@ -52,6 +54,7 @@ def create_app(config_object=None) -> Flask:
     os.makedirs(app.instance_path, exist_ok=True)
 
     db.init_app(app)
+    migrate.init_app(app, db, render_as_batch=True)
     csrf.init_app(app)
 
     from .auth import bp as auth_bp, init_oauth, load_current_user

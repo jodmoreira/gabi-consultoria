@@ -22,7 +22,7 @@ fi
 chmod 600 .env
 sudo install -m 644 cron /etc/cron.d/anagabriela
 docker compose up -d --build
-docker compose exec -T app flask --app wsgi init-db
+docker compose exec -T app flask --app wsgi db upgrade
 docker image prune -f > /dev/null
 docker compose ps
 EOF

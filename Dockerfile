@@ -17,6 +17,7 @@ RUN pip install -r requirements.txt
 
 COPY wsgi.py .
 COPY app ./app
+COPY migrations ./migrations
 
 RUN useradd --system --uid 10001 --home-dir /app app \
     && mkdir -p /app/instance && chown app /app/instance
