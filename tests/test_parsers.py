@@ -161,3 +161,37 @@ def test_detect_type_rejects_mismatched_content():
     assert detect_type("extrato.pdf", b"not a pdf") is None
     assert detect_type("extrato.exe", b"MZ") is None
     assert detect_type("extrato.csv", b"\x00\x01\x02") is None
+
+
+def test_c6_card_csv_uses_brl_column_and_marks_as_card():
+    data = (
+        "Data de Compra;Nome no Cartão;Final do Cartão;Categoria;Descrição;Parcela;"
+        "Valor (em US$);Cotação (em R$);Valor (em R$)\n"
+        "05/10/2026;ANA SILVA;1234;Supermercado;ASSAI ATACADISTA;Única;0.00;0.00;245.90\n"
+        "08/10/2026;ANA SILVA;1234;Pagamento;Inclusão de Pagamento;Única;0.00;0.00;-500.00\n"
+    ).encode("utf-8")
+    result = parse_file(data, "csv")
+    assert result.kind == "cartao"
+    assert [(t.date, t.description, t.amount) for t in result.transactions] == [
+        (date(2026, 10, 5), "ASSAI ATACADISTA", D("-245.90")),
+        (date(2026, 10, 8), "Inclusão de Pagamento", D("500.00")),
+    ]
+
+
+def test_inter_account_csv_with_metadata_header():
+    data = (
+        "Extrato Conta Corrente\n"
+        "Conta ;12345678\n"
+        "Período ;01/10/2026 a 31/10/2026\n"
+        "Saldo:;1.500,00\n"
+        "\n"
+        "Data Lançamento;Histórico;Descrição;Valor;Saldo\n"
+        "02/10/2026;Pix recebido;EMPRESA LTDA;3.200,00;4.700,00\n"
+        "04/10/2026;Compra no débito;DROGASIL;-89,90;4.610,10\n"
+    ).encode("utf-8-sig")
+    result = parse_file(data, "csv")
+    assert result.kind == "conta"
+    assert [(t.date, t.description, t.amount) for t in result.transactions] == [
+        (date(2026, 10, 2), "EMPRESA LTDA", D("3200.00")),
+        (date(2026, 10, 4), "DROGASIL", D("-89.90")),
+    ]

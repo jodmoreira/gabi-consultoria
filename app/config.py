@@ -89,6 +89,13 @@ class Config:
     # Atrás do proxy da Cloudflare / plataforma de hospedagem.
     TRUST_PROXY_HOPS = int(os.environ.get("TRUST_PROXY_HOPS", "1"))
 
+    # Aviso de privacidade (LGPD): controladora e contato do encarregado.
+    PRIVACY_CONTROLLER_NAME = os.environ.get(
+        "PRIVACY_CONTROLLER_NAME", "Ana Gabriela Consultoria Financeira"
+    )
+    PRIVACY_CONTROLLER_DOCUMENT = os.environ.get("PRIVACY_CONTROLLER_DOCUMENT", "").strip()
+    PRIVACY_DPO_EMAIL = os.environ.get("PRIVACY_DPO_EMAIL", "").strip()
+
 
 class TestConfig(Config):
     TESTING = True

@@ -41,7 +41,7 @@ def _header(rows: list[list]) -> tuple[int, dict] | None:
         cols = {
             "date": date_col,
             "desc": _find(cells, DESC_KEYS),
-            "amount": _find(cells, AMOUNT_KEYS),
+            "amount": _find(cells, AMOUNT_KEYS, ("SALDO", "US$", "USD", "DOLAR")),
             "credit": _find(cells, CREDIT_KEYS),
             "debit": _find(cells, DEBIT_KEYS),
         }
@@ -64,8 +64,8 @@ def parse_rows(rows: list[list], kind: str = "conta") -> ParseResult:
         raise ParseError("Não encontramos as colunas de data, descrição e valor nesse arquivo.")
     start, cols = found
     names = cols["_names"]
-    # Fatura do Nubank (e outras no mesmo formato): date,title,amount com compras positivas.
-    if "TITLE" in names and "AMOUNT" in names:
+    # Faturas de cartão em CSV (Nubank, C6, etc.) trazem compras com valor positivo.
+    if ("TITLE" in names and "AMOUNT" in names) or any("CARTAO" in n for n in names):
         kind = "cartao"
 
     txs: list[RawTx] = []

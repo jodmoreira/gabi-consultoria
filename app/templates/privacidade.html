@@ -7,7 +7,12 @@
   <p class="nota">Este aviso explica como a área de clientes trata os seus dados, de acordo com a Lei Geral de Proteção de Dados (Lei 13.709/2018).</p>
 
   <h2>Quem cuida dos dados</h2>
-  <p>A controladora é Ana Gabriela Consultoria Financeira, responsável pela consultoria contratada por você. <!-- TODO: nome completo, CPF/CNPJ e e-mail de contato do encarregado --></p>
+  <p>
+    A controladora é {{ config.PRIVACY_CONTROLLER_NAME }}{% if config.PRIVACY_CONTROLLER_DOCUMENT %} ({{ config.PRIVACY_CONTROLLER_DOCUMENT }}){% endif %}, responsável pela consultoria contratada por você.
+    {% if config.PRIVACY_DPO_EMAIL %}
+      Contato do encarregado de dados: <a href="mailto:{{ config.PRIVACY_DPO_EMAIL }}">{{ config.PRIVACY_DPO_EMAIL }}</a>.
+    {% endif %}
+  </p>
 
   <h2>Quais dados</h2>
   <ul>
