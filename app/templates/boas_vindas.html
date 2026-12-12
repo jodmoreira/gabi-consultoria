@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Boas-vindas{% endblock %}
+{% block content %}
+<div class="cabeca">
+  <h1>Antes de começar</h1>
+  <p>Você vai enviar extratos bancários, que são dados pessoais e financeiros. Por isso, queremos deixar claro como eles são tratados.</p>
+</div>
+<ul class="lista">
+  <li>Os arquivos são guardados com criptografia e só você e a Ana Gabriela têm acesso.</li>
+  <li>Os dados servem apenas para a consultoria financeira. Nada é vendido ou compartilhado.</li>
+  <li>Você pode baixar seus lançamentos ou apagar a conta, com todos os extratos, quando quiser.</li>
+</ul>
+<form method="post" class="nota">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="campo">
+    <label for="nome">Como você gostaria de ser chamado(a)?</label>
+    <input type="text" id="nome" name="nome" value="{{ current_user.name or '' }}" autocomplete="name">
+  </div>
+  <div class="campo">
+    <label class="marcar"><input type="checkbox" name="aceite" value="1" required>
+      <span>Li o <a href="{{ url_for('main.privacy') }}" target="_blank">aviso de privacidade</a> e concordo com o uso dos meus dados para a consultoria.</span></label>
+  </div>
+  <button class="botao largo" type="submit">Continuar</button>
+</form>
+{% endblock %}

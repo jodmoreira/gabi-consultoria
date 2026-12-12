@@ -1,0 +1,9 @@
+# Instalado em /etc/cron.d/anagabriela pelo scripts/publicar.sh. Horários em UTC.
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+# 06:30 UTC = 03:30 em Brasília: cópia do banco para o bucket.
+30 6 * * * ubuntu cd /opt/anagabriela/deploy/lightsail && docker compose exec -T app flask --app wsgi backup-banco >> /var/log/anagabriela/cron.log 2>&1
+
+# 12:00 UTC = 09:00 em Brasília: lembretes de extrato.
+0 12 * * * ubuntu cd /opt/anagabriela/deploy/lightsail && docker compose exec -T app flask --app wsgi enviar-lembretes >> /var/log/anagabriela/cron.log 2>&1

@@ -1,0 +1,164 @@
+{% macro month_nav(months, month, url_for_month) %}
+  {% if months|length > 1 %}
+  <nav class="meses" aria-label="Escolher mês">
+    {% for m in months|reverse %}
+      <a href="{{ url_for_month(m) }}" {% if m == month %}aria-current="true"{% endif %}>{{ m|mes }}</a>
+    {% endfor %}
+  </nav>
+  {% endif %}
+{% endmacro %}
+
+
+{% macro upload_form(action, compact=False) %}
+<form method="post" action="{{ action }}" enctype="multipart/form-data" data-enviando="Lendo o arquivo…">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label class="envio">
+    <strong>{{ 'Enviar mais extratos' if compact else 'Escolha os arquivos do extrato' }}</strong>
+    <span class="formatos">PDF, CSV, TXT, OFX ou Excel. Até 10 arquivos por vez.</span>
+    <span class="escolhidos" aria-live="polite"></span>
+    <input type="file" name="arquivos" multiple required
+           accept=".pdf,.csv,.txt,.tsv,.ofx,.qfx,.xls,.xlsx,application/pdf,text/csv,text/plain">
+  </label>
+  <fieldset class="opcoes">
+    <legend>Esse extrato é de</legend>
+    <label><input type="radio" name="tipo" value="conta" checked> Conta corrente</label>
+    <label><input type="radio" name="tipo" value="cartao"> Cartão de crédito</label>
+  </fieldset>
+  <details class="mais">
+    <summary>O PDF tem senha?</summary>
+    <div class="campo">
+      <label for="senha">Senha do PDF
+        <span class="dica">Usada só para abrir o arquivo agora. Não fica guardada.</span></label>
+      <input type="password" id="senha" name="senha" autocomplete="off">
+    </div>
+  </details>
+  <button class="botao largo" type="submit">Enviar</button>
+</form>
+{% endmacro %}
+
+
+{% macro statement_list(statements) %}
+<ul class="lista">
+  {% for s in statements %}
+  <li>
+    <div class="linha-valor">
+      <div class="desc">
+        <a href="{{ url_for('statements.detail', statement_id=s.id) }}">{{ s.original_filename }}</a>
+        <div class="meta">
+          {{ 'Cartão' if s.kind == 'cartao' else 'Conta' }}
+          {% if s.period_start %} · {{ s.period_start|data }} a {{ s.period_end|data }}{% endif %}
+        </div>
+      </div>
+      <span class="estado {{ s.status }}">
+        {%- if s.status == 'processado' %}{{ s.tx_count }} lançamentos
+        {%- elif s.status == 'senha' %}Precisa da senha
+        {%- elif s.status == 'erro' %}Não lido
+        {%- else %}Na fila{% endif -%}
+      </span>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% endmacro %}
+
+
+{% macro dashboard(summary, bars, pace, pace_chart, charts, txs_url) %}
+{% set saldo = summary.balance %}
+<div class="painel">
+  <div class="coluna-a">
+    <section class="saldo" aria-label="Resultado do mês">
+      <div class="rotulo">{{ 'Sobrou' if saldo >= 0 else 'Faltou' }} em {{ summary.start.strftime('%Y-%m')|mes }}</div>
+      <div class="grande {{ 'negativo' if saldo < 0 else '' }}">{{ saldo|abs|brl }}</div>
+      <p class="frase">
+        {% if summary.savings_rate is not none and saldo >= 0 %}
+          Isso é {{ summary.savings_rate }}% do que entrou no mês.
+        {% elif summary.savings_rate is not none %}
+          Os gastos passaram as entradas. Vale olhar as maiores categorias abaixo.
+        {% else %}
+          Não encontramos entradas nesse mês. Se a renda cai em outra conta, envie esse extrato também.
+        {% endif %}
+      </p>
+    </section>
+
+    <dl class="numeros">
+      <div><dt>Entrou</dt><dd class="entrada">{{ summary.income|brl }}</dd></div>
+      <div><dt>Saiu</dt><dd>{{ summary.spending|brl }}</dd></div>
+      {% if summary.invested %}
+      <div><dt>Guardado em investimentos</dt><dd>{{ summary.invested|brl }}</dd></div>
+      <div><dt>Lançamentos</dt><dd>{{ summary.count }}</dd></div>
+      {% endif %}
+    </dl>
+
+    <section class="bloco categorias">
+      <h2>Para onde foi</h2>
+      <p class="apagado">Gastos do mês por categoria. Investimentos, transferências entre contas e pagamento de fatura ficam de fora.</p>
+      {% if summary.categories %}
+      <ul class="lista">
+        {% for c in summary.categories %}
+        <li>
+          <div class="linha-valor">
+            <a class="desc" href="{{ txs_url(mes=summary.start.strftime('%Y-%m'), categoria=c.name) }}">{{ charts.swatch(c.color) }} {{ c.name }}</a>
+            <span class="num">{{ c.total|brl }} <span class="apagado pequeno">{{ '%.0f'|format(c.pct) }}%</span></span>
+          </div>
+          {{ charts.share_bar(c.pct, c.color) }}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p>Nenhum gasto nesse mês.</p>
+      {% endif %}
+    </section>
+  </div>
+
+  <div class="coluna-b">
+    <section class="bloco">
+      <h2>Ritmo do mês</h2>
+      <p class="apagado">Quanto já saiu, dia a dia, comparado com o mês anterior.</p>
+      {{ pace_chart }}
+      <div class="legenda">
+        <span><i class="l-atual"></i> {{ summary.start.strftime('%Y-%m')|mes }}</span>
+        <span><i class="l-anterior"></i> mês anterior</span>
+      </div>
+    </section>
+
+    <section class="bloco">
+      <h2>Mês a mês</h2>
+      <p class="apagado">Entradas e saídas dos últimos meses.</p>
+      {{ bars }}
+      <div class="legenda">
+        <span><i class="l-entrada"></i> entradas</span>
+        <span><i class="l-saida"></i> saídas</span>
+      </div>
+    </section>
+
+    {% if summary.places %}
+    <section class="bloco">
+      <h2>Onde você mais volta</h2>
+      <p class="apagado">Lugares com mais de uma compra no mês.</p>
+      <ul class="lista">
+        {% for p in summary.places %}
+        <li class="linha-valor">
+          <div class="desc">{{ p.name }}<div class="meta">{{ p.count }} vezes</div></div>
+          <span class="num">{{ p.total|brl }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+
+    {% if summary.biggest %}
+    <section class="bloco">
+      <h2>Maiores saídas</h2>
+      <ul class="lista">
+        {% for t in summary.biggest %}
+        <li class="linha-valor">
+          <div class="desc">{{ t.description }}<div class="meta">{{ t.date|data }} · {{ t.category }}</div></div>
+          <span class="num">{{ t.amount|brl }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+  </div>
+</div>
+{% endmacro %}

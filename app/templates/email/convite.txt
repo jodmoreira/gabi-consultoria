@@ -1,0 +1,7 @@
+Olá{% if name %}, {{ name.split()[0] }}{% endif %}.
+
+A Ana Gabriela liberou o seu acesso à área de clientes. É lá que você envia os extratos do banco e acompanha para onde está indo o seu dinheiro.
+
+Para entrar, acesse {{ link }} e use este mesmo e-mail. Não tem senha: a cada acesso você recebe um código por e-mail (ou entra com sua conta Google).
+
+Ana Gabriela Consultoria Financeira

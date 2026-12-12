@@ -1,0 +1,9 @@
+# Certificado HTTPS automático (Let's Encrypt) para o domínio do .env.
+# Exige o DNS apontando direto para o IP do servidor ("DNS only" na Cloudflare).
+{$DOMINIO} {
+	encode zstd gzip
+	request_body {
+		max_size 20MB
+	}
+	reverse_proxy app:8000
+}

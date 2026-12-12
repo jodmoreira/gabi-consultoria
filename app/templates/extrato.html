@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ stmt.original_filename }}{% endblock %}
+{% block content %}
+<p class="pequeno"><a href="{{ back }}">← Voltar</a></p>
+<div class="cabeca">
+  <h1>{{ stmt.original_filename }}</h1>
+  <p><span class="estado {{ stmt.status }}">
+    {%- if stmt.status == 'processado' %}Lido{% elif stmt.status == 'senha' %}Precisa da senha{% elif stmt.status == 'erro' %}Não foi possível ler{% else %}Na fila{% endif -%}
+  </span></p>
+</div>
+
+{% if stmt.status == 'processado' %}
+  <dl class="numeros">
+    <div><dt>Lançamentos novos</dt><dd>{{ stmt.tx_count }}</dd></div>
+    <div><dt>Já existentes</dt><dd>{{ stmt.duplicates_skipped }}</dd></div>
+    <div><dt>Período</dt><dd class="pequeno">{{ stmt.period_start|data }} a {{ stmt.period_end|data }}</dd></div>
+    <div><dt>Tipo</dt><dd class="pequeno">{{ 'Cartão de crédito' if stmt.kind == 'cartao' else 'Conta corrente' }}</dd></div>
+  </dl>
+  {% if stmt.error %}<p class="apagado">{{ stmt.error }}</p>{% endif %}
+{% else %}
+  <p>{{ stmt.error }}</p>
+  <form method="post" action="{{ url_for('statements.reprocess', statement_id=stmt.id) }}" data-enviando="Lendo…" class="nota">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if stmt.status == 'senha' %}
+    <div class="campo">
+      <label for="senha">Senha do PDF <span class="dica">Usada só agora, para abrir o arquivo. Não fica guardada.</span></label>
+      <input type="password" id="senha" name="senha" required autocomplete="off" autofocus>
+    </div>
+    {% endif %}
+    <fieldset class="opcoes">
+      <legend>Esse extrato é de</legend>
+      <label><input type="radio" name="tipo" value="conta" {% if stmt.kind == 'conta' %}checked{% endif %}> Conta corrente</label>
+      <label><input type="radio" name="tipo" value="cartao" {% if stmt.kind == 'cartao' %}checked{% endif %}> Cartão de crédito</label>
+    </fieldset>
+    <button class="botao largo" type="submit">Tentar de novo</button>
+  </form>
+{% endif %}
+
+<div class="zona-perigo">
+  <p class="pequeno apagado">Enviado em {{ stmt.created_at|data }}. {{ (stmt.size_bytes / 1024)|round|int }} KB.
+    <a href="{{ url_for('statements.download', statement_id=stmt.id) }}">Baixar o arquivo original</a></p>
+  <form method="post" action="{{ url_for('statements.delete', statement_id=stmt.id) }}"
+        data-confirmar="Apagar este extrato e os lançamentos que vieram dele?">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="link perigo" type="submit">Apagar este extrato</button>
+  </form>
+</div>
+{% endblock %}

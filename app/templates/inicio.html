@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block robots %}index{% endblock %}
+{% block title %}Área de clientes{% endblock %}
+{% block content %}
+<div class="inicio">
+  <section>
+    <h1>Seu dinheiro, <em>conta por conta</em>, sem planilha.</h1>
+    <p class="lead">Esta é a área de clientes da Ana Gabriela. Você envia os extratos do banco e do cartão,
+      e eles viram um resumo claro do que entrou, do que saiu e de onde dá para economizar.
+      Na consulta, vocês olham os mesmos números.</p>
+    <div class="acoes">
+      <a class="botao" href="{{ url_for('auth.login') }}">Entrar na área de clientes</a>
+    </div>
+  </section>
+
+  <aside class="caderno" aria-label="Exemplo de resumo">
+    <div class="titulo">outubro, por categoria</div>
+    <ul>
+      <li><span>Mercado</span><span class="num">R$ 1.284,90</span></li>
+      <li><span>Comer fora</span><span class="num">R$ 912,40 <span class="rabisco">← dá pra cortar</span></span></li>
+      <li><span>Transporte</span><span class="num">R$ 486,15</span></li>
+      <li><span>Assinaturas</span><span class="num">R$ 219,60</span></li>
+      <li><span>Sobrou no mês</span><span class="num entrada">R$ 1.130,00</span></li>
+    </ul>
+  </aside>
+
+  <section class="como">
+    <h2>Como funciona</h2>
+    <ol class="passos">
+      <li><div><h3>Você baixa o extrato no app do banco</h3>
+        <p>PDF, Excel, CSV ou OFX. Serve conta corrente e fatura do cartão, de qualquer banco.</p></div></li>
+      <li><div><h3>Envia aqui, pelo celular mesmo</h3>
+        <p>Cada lançamento é separado por categoria. Se algo vier errado, você corrige uma vez e o sistema aprende.</p></div></li>
+      <li><div><h3>Os gráficos ficam prontos para a consulta</h3>
+        <p>Mês a mês, ritmo de gastos e os lugares onde o dinheiro mais escapa.</p></div></li>
+    </ol>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,7 @@
+Seu código de acesso: {{ code }}
+
+Ele vale por {{ minutes }} minutos e só pode ser usado uma vez.
+
+Se não foi você que pediu, pode ignorar este e-mail. Ninguém entra na sua conta sem este código.
+
+Ana Gabriela Consultoria Financeira

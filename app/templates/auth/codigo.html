@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Código de acesso{% endblock %}
+{% block content %}
+<div class="cabeca">
+  <h1>Confira seu e-mail</h1>
+  <p>Se <strong>{{ email }}</strong> tiver acesso, um código de 6 números chega em instantes. Ele vale por 10 minutos.</p>
+</div>
+<form method="post" action="{{ url_for('auth.verify') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="campo">
+    <label for="codigo">Código</label>
+    <input class="codigo" type="text" id="codigo" name="codigo" required autofocus
+           inputmode="numeric" pattern="[0-9 ]*" maxlength="7" autocomplete="one-time-code">
+  </div>
+  <button class="botao largo" type="submit">Entrar</button>
+</form>
+<p class="apagado pequeno nota">Não chegou? Olhe a caixa de spam ou <a href="{{ url_for('auth.login') }}">peça outro código</a>.</p>
+{% endblock %}

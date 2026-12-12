@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Lembretes{% endblock %}
+{% block content %}
+<div class="cabeca">
+  {% if done %}
+    <h1>Pronto, sem mais lembretes</h1>
+    <p>Você não vai mais receber e-mails pedindo o extrato. Se mudar de ideia, é só ligar de novo na página <strong>Conta</strong>.</p>
+  {% else %}
+    <h1>Parar os lembretes?</h1>
+    <p>Você deixa de receber o e-mail que avisa quando está na hora de enviar o extrato. Os códigos de acesso continuam chegando normalmente.</p>
+  {% endif %}
+</div>
+{% if not done %}
+<form method="post" action="{{ url_for('reminders.unsubscribe', token=token) }}">
+  <button class="botao largo" type="submit">Parar lembretes</button>
+</form>
+{% endif %}
+{% endblock %}

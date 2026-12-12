@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Conta{% endblock %}
+{% block content %}
+<div class="cabeca">
+  <h1>{{ current_user.name or 'Sua conta' }}</h1>
+  <p>{{ current_user.email }}</p>
+</div>
+
+<section class="bloco sessoes">
+  <h2>Aparelhos conectados</h2>
+  <p class="apagado">Cada aparelho fica conectado por até 30 dias sem uso. Se não reconhecer algum, encerre.</p>
+  <ul class="lista">
+    {% for s in sessions %}
+    <li class="linha-valor">
+      <div class="desc">{{ s.user_agent|device }}
+        <div class="meta">Entrou por {{ {'email': 'código no e-mail', 'google': 'Google', 'facebook': 'Facebook'}.get(s.method, s.method) }} · último uso {{ s.last_seen_at|data }}</div></div>
+      {% if s.id == g.auth_session.id %}
+        <span class="atual">Este aparelho</span>
+      {% else %}
+        <form method="post" action="{{ url_for('main.end_session', session_id=s.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="link" type="submit">Encerrar</button>
+        </form>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+
+{% if not current_user.is_consultant %}
+<section class="bloco" id="lembretes">
+  <h2>Lembretes por e-mail</h2>
+  {% if current_user.reminders_opt_out %}
+    <p class="apagado">Desligados. Você não recebe aviso quando passa um tempo sem enviar extrato.</p>
+    <form method="post" action="{{ url_for('reminders.toggle') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="receber" value="1">
+      <button class="botao claro" type="submit">Voltar a receber</button>
+    </form>
+  {% elif reminder_days %}
+    <p class="apagado">Se você ficar {{ reminder_days }} dias sem enviar extrato, mandamos um e-mail lembrando.
+      {% if next_reminder and next_reminder > now %}Próximo, se nada for enviado: {{ next_reminder.date()|data }}.{% endif %}</p>
+    <form method="post" action="{{ url_for('reminders.toggle') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="link" type="submit">Parar lembretes</button>
+    </form>
+  {% else %}
+    <p class="apagado">Nenhum lembrete programado para você.</p>
+  {% endif %}
+</section>
+{% endif %}
+
+<form method="post" action="{{ url_for('auth.logout') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button class="botao claro largo" type="submit">Sair deste aparelho</button>
+</form>
+
+{% if not current_user.is_consultant %}
+<div class="zona-perigo">
+  <h2>Seus dados</h2>
+  <p class="nota-curta"><a href="{{ url_for('main.export') }}">Baixar todos os meus lançamentos (CSV)</a></p>
+  <form method="post" action="{{ url_for('main.delete_account') }}"
+        data-confirmar="Isso apaga sua conta e todos os extratos, sem volta. Continuar?">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="confirmacao">Apagar conta <span class="dica">Remove todos os extratos e lançamentos. Digite APAGAR para confirmar.</span></label>
+    <input type="text" id="confirmacao" name="confirmacao" autocomplete="off" autocapitalize="characters">
+    <button class="botao claro" type="submit">Apagar minha conta</button>
+  </form>
+</div>
+{% endif %}
+{% endblock %}

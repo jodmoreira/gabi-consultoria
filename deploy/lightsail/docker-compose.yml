@@ -1,0 +1,65 @@
+# Tudo num servidor Lightsail de 1 GB em São Paulo: app, Postgres e Caddy (HTTPS).
+# Os extratos e as cópias do banco ficam no bucket do Lightsail (também em São Paulo).
+# Uso no servidor: cd /opt/anagabriela/deploy/lightsail && docker compose up -d --build
+
+name: anagabriela
+
+x-logs: &logs
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" }
+
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: gabi
+      POSTGRES_USER: gabi
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+    # Ajustado para dividir 1 GB de RAM com o app.
+    command: >
+      postgres -c shared_buffers=96MB -c effective_cache_size=256MB -c work_mem=4MB
+      -c maintenance_work_mem=32MB -c max_connections=20
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gabi -d gabi"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    <<: *logs
+
+  app:
+    build: ../..
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://gabi:${POSTGRES_PASSWORD}@db:5432/gabi
+      TRUST_PROXY_HOPS: "1"  # só o Caddy na frente
+    depends_on:
+      db:
+        condition: service_healthy
+    <<: *logs
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMINIO: ${DOMINIO:?defina DOMINIO no .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+    <<: *logs
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

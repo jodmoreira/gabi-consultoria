@@ -1,0 +1,12 @@
+Olá, {{ user.first_name }}.
+{% if never %}
+Você ainda não enviou nenhum extrato. Com ele, a Ana Gabriela consegue ver o seu mês e preparar a próxima conversa com você.
+{% else %}
+Já faz {{ days }} dias desde o seu último extrato. Para a Ana Gabriela acompanhar o seu mês, envie o extrato mais recente da conta e a fatura do cartão.
+{% endif %}
+É rápido: baixe o arquivo no app do banco (PDF, Excel, CSV ou OFX) e envie aqui:
+{{ link }}
+
+Ana Gabriela Consultoria Financeira
+
+Não quer mais receber estes lembretes? {{ stop }}

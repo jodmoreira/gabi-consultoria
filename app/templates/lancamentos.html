@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Lançamentos{% endblock %}
+{% block content %}
+<div class="cabeca">
+  <h1>Lançamentos</h1>
+  {% if owner.id != current_user.id %}<p>De {{ owner.name or owner.email }}. <a href="{{ url_for('consultant.client', user_id=owner.id) }}">Voltar ao painel</a></p>{% endif %}
+</div>
+{% if not month %}
+  <p>Nenhum lançamento ainda. <a href="{{ url_for('statements.index') }}">Envie um extrato</a>.</p>
+{% else %}
+<form class="filtros" method="get">
+  <div>
+    <label for="mes">Mês</label>
+    <select id="mes" name="mes">
+      {% for m in months %}<option value="{{ m }}" {% if m == month %}selected{% endif %}>{{ m|mes }}</option>{% endfor %}
+    </select>
+  </div>
+  <div>
+    <label for="categoria">Categoria</label>
+    <select id="categoria" name="categoria">
+      <option value="">Todas</option>
+      {% for c in categories %}<option {% if c == category %}selected{% endif %}>{{ c }}</option>{% endfor %}
+    </select>
+  </div>
+  <button class="botao claro" type="submit">Filtrar</button>
+</form>
+<p class="apagado pequeno">{{ total }} lançamento{{ 's' if total != 1 }}. Toque em um deles para mudar a categoria.</p>
+
+{% set action_ep = 'main.transaction_category' if owner.id == current_user.id else 'consultant.transaction_category' %}
+{% for grupo in groups %}
+  <h2 class="dia">{{ grupo.date|data(longo=True) }}</h2>
+  <ul class="lista">
+    {% for t in grupo.itens %}
+    <li>
+      <details class="lancamento">
+        <summary class="linha-valor">
+          <div class="desc">{{ t.description }}
+            <div class="meta">{{ charts.swatch(categories[t.category]) }}{{ t.category }}</div></div>
+          <span class="num {{ 'entrada' if t.amount > 0 }}">{{ t.amount|brl(sign=True) }}</span>
+        </summary>
+        <form method="post" action="{{ url_for(action_ep, tx_id=t.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="voltar" value="{{ request.full_path }}">
+          <label for="cat-{{ t.id }}">Categoria</label>
+          <select id="cat-{{ t.id }}" name="categoria">
+            {% for c in categories %}<option {% if c == t.category %}selected{% endif %}>{{ c }}</option>{% endfor %}
+          </select>
+          <label class="marcar nota-curta"><input type="checkbox" name="todas" value="1" checked>
+            <span>Aplicar a todos os lançamentos parecidos, inclusive nos próximos extratos</span></label>
+          <button class="botao" type="submit">Salvar</button>
+        </form>
+      </details>
+    </li>
+    {% endfor %}
+  </ul>
+{% endfor %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "_macros.html" import upload_form, statement_list %}
+{% block title %}Extratos{% endblock %}
+{% block content %}
+<div class="cabeca">
+  <h1>Extratos</h1>
+  <p>No app do banco, procure por "exportar extrato" ou "baixar fatura". Se puder escolher, prefira OFX ou Excel: são os mais fáceis de ler.</p>
+</div>
+{{ upload_form(upload_url, compact=statements|length > 0) }}
+{% if statements %}
+  <section class="bloco nota">
+    <h2>Enviados</h2>
+    <p class="apagado">Lançamentos repetidos entre extratos são ignorados automaticamente.</p>
+    {{ statement_list(statements) }}
+  </section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "_macros.html" import month_nav, dashboard %}
+{% block title %}Resumo{% endblock %}
+{% block content %}
+{% if not month %}
+  <div class="vazio">
+    <h1>Olá, {{ current_user.first_name }}.</h1>
+    <p class="nota">Seu resumo aparece aqui assim que você enviar o primeiro extrato. Comece pela conta onde cai o seu salário: é ela que mostra o mês inteiro.</p>
+    <a class="botao" href="{{ url_for('statements.index') }}">Enviar extrato</a>
+  </div>
+{% else %}
+  {% if late_days %}
+  <p class="aviso">Seu último extrato foi enviado há {{ late_days }} dias.
+    <a href="{{ url_for('statements.index') }}">Enviar o mais recente</a></p>
+  {% endif %}
+  {{ month_nav(months, month, url_for_month) }}
+  {{ dashboard(summary, bars, pace, pace_chart, charts, txs_url) }}
+{% endif %}
+{% endblock %}

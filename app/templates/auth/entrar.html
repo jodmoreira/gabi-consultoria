@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Entrar{% endblock %}
+{% block head %}{% if config.TURNSTILE_SITE_KEY %}<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>{% endif %}{% endblock %}
+{% block content %}
+<div class="cabeca">
+  <h1>Entrar</h1>
+  <p>Não tem senha. Digite seu e-mail e mandamos um código de 6 números.</p>
+</div>
+<form method="post" action="{{ url_for('auth.login') }}" data-enviando="Enviando…">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="campo">
+    <label for="email">E-mail</label>
+    <input type="email" id="email" name="email" value="{{ email }}" required autocomplete="email"
+           inputmode="email" autocapitalize="off" spellcheck="false">
+  </div>
+  {% if config.TURNSTILE_SITE_KEY %}
+    <div class="campo cf-turnstile" data-sitekey="{{ config.TURNSTILE_SITE_KEY }}" data-language="pt-br"></div>
+  {% endif %}
+  <button class="botao largo" type="submit">Receber código</button>
+</form>
+{% if providers %}
+  <div class="divisor">ou</div>
+  <div class="provedores">
+    {% for key, label in providers %}
+      <a class="botao claro largo" href="{{ url_for('auth.oauth_start', provider=key) }}">Continuar com {{ label }}</a>
+    {% endfor %}
+  </div>
+{% endif %}
+<p class="apagado pequeno nota">O acesso é liberado pela Ana Gabriela. Se você é cliente e não consegue entrar, fale com ela.
+  Ao entrar, você fica conectado neste aparelho por 30 dias.</p>
+{% endblock %}

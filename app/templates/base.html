@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F2EDE3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#151B18" media="(prefers-color-scheme: dark)">
+  <meta name="robots" content="{% block robots %}noindex{% endblock %}">
+  <title>{% block title %}Área de clientes{% endblock %} · Ana Gabriela Consultoria Financeira</title>
+  <link rel="preload" href="{{ url_for('static', filename='fonts/newsreader-normal-400-600.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  {% block head %}{% endblock %}
+</head>
+{% set logged = current_user and current_user.consent_at %}
+<body class="{{ 'com-abas' if logged else '' }}">
+  <header class="topo">
+    <a class="marca" href="{{ url_for('main.home') }}"><b>Ana Gabriela</b><span>Consultoria Financeira</span></a>
+    {% if logged %}
+      {% set ep = request.endpoint or '' %}
+      <nav class="abas" aria-label="Principal">
+        {% if current_user.is_consultant %}
+          <a href="{{ url_for('consultant.clients') }}" {% if ep.startswith('consultant.') %}aria-current="page"{% endif %}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.6 3.6-5.5 6.5-5.5s5.5 1.9 6.5 5.5"/><path d="M15 4.8a3.5 3.5 0 0 1 0 6.4M17.5 14.8c2 .7 3.3 2.4 4 5.2"/></svg>
+            Clientes</a>
+        {% else %}
+          <a href="{{ url_for('main.dashboard') }}" {% if ep == 'main.dashboard' %}aria-current="page"{% endif %}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20.5h18M6 20.5v-7M11 20.5V6M16 20.5v-10"/></svg>
+            Resumo</a>
+          <a href="{{ url_for('main.transactions') }}" {% if ep == 'main.transactions' %}aria-current="page"{% endif %}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h9"/></svg>
+            Lançamentos</a>
+          <a href="{{ url_for('statements.index') }}" {% if ep.startswith('statements.') %}aria-current="page"{% endif %}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8.5L19 7.5V21H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>
+            Extratos</a>
+        {% endif %}
+        <a href="{{ url_for('main.account') }}" {% if ep == 'main.account' %}aria-current="page"{% endif %}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.4-4 4.4-6 8-6s6.6 2 8 6"/></svg>
+          Conta</a>
+      </nav>
+    {% elif not current_user and request.endpoint not in ('auth.login', 'auth.verify') %}
+      <a href="{{ url_for('auth.login') }}">Entrar</a>
+    {% endif %}
+  </header>
+
+  <main class="folha {{ '' if logged else 'sem-abas' }}" id="conteudo">
+    {% with msgs = get_flashed_messages() %}
+      {% if msgs %}
+        <ul class="recados" role="status">{% for m in msgs %}<li>{{ m }}</li>{% endfor %}</ul>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="rodape">
+    Seus extratos ficam guardados com criptografia e só você e a Ana Gabriela têm acesso.
+    <a href="{{ url_for('main.privacy') }}">Privacidade</a>
+  </footer>
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Clientes{% endblock %}
+{% block content %}
+<div class="cabeca">
+  <h1>Clientes</h1>
+</div>
+
+<form class="convite" method="post" action="{{ url_for('consultant.invite') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="campo"><label for="c-nome">Nome</label><input type="text" id="c-nome" name="nome" autocomplete="off"></div>
+  <div class="campo"><label for="c-email">E-mail</label><input type="email" id="c-email" name="email" required autocomplete="off"></div>
+  <button class="botao" type="submit">Liberar acesso</button>
+  <label class="marcar"><input type="checkbox" name="avisar" value="1" checked> <span>Mandar e-mail avisando</span></label>
+</form>
+
+<form class="busca" method="get" role="search">
+  <label class="oculto" for="q">Buscar cliente</label>
+  <input type="search" id="q" name="q" value="{{ q }}" placeholder="Buscar por nome ou e-mail">
+</form>
+
+{% if rows %}
+<ul class="lista">
+  {% for user, ultimo, extratos in rows %}
+  <li class="linha-valor">
+    <div class="desc"><a href="{{ url_for('consultant.client', user_id=user.id) }}">{{ user.name or user.email }}</a>
+      <div class="meta">{% if user.name %}{{ user.email }} · {% endif %}{% if user.last_login_at %}último acesso {{ user.last_login_at|data }}{% else %}ainda não entrou{% endif %}</div></div>
+    {% if ultimo %}
+      {% set dias = (now - ultimo).days %}
+      {% set limite = user.reminder_days if user.reminder_days is not none else default_days %}
+      <span class="pequeno {{ 'alerta' if limite and dias >= limite else 'apagado' }}">extrato há {{ dias }} dia{{ 's' if dias != 1 }}</span>
+    {% else %}
+      <span class="apagado pequeno">sem extratos</span>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+  <p class="apagado">{{ 'Ninguém encontrado.' if q else 'Nenhum cliente ainda. Libere o acesso de alguém acima.' }}</p>
+{% endif %}
+
+<section class="bloco nota" id="lembretes">
+  <h2>Lembretes de extrato</h2>
+  <p class="apagado">Quem passar esse número de dias sem enviar extrato recebe um e-mail. Se continuar sem enviar, recebe outro a cada mesmo intervalo. Dá para mudar o prazo de cada cliente na página da pessoa.</p>
+  <form class="lembrete-form" method="post" action="{{ url_for('consultant.reminder_default') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="campo">
+      <label for="dias">Dias sem extrato até lembrar <span class="dica">0 desliga os lembretes de quem usa o padrão.</span></label>
+      <input class="curto" type="number" id="dias" name="dias" min="0" max="365" inputmode="numeric" value="{{ default_days }}" required>
+    </div>
+    <button class="botao" type="submit">Salvar</button>
+  </form>
+</section>
+{% endblock %}
